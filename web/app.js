@@ -168,7 +168,7 @@ function afficher() {
     h('header', { class: 'haut' },
       h('p', { class: 'marque' }, h('img', { src: 'images/albatapp.svg', alt: '', width: 28, height: 28 }), PORTAIL ? 'Portail de la maison' : 'Atelier d\'applications'),
       h('h1', { text: 'Albatapp' }),
-      h('p', { class: 'accroche', text: PORTAIL ? 'Tous nos sites et nos applications, au même endroit.' : 'Des applications faites maison, pour se simplifier la vie.' }),
+      h('p', { class: 'accroche', text: PORTAIL ? 'Tous nos sites et nos applications, au même endroit.' : 'Des applications conçues avec l\'aide de l\'IA, pour se simplifier la vie.' }),
       PORTAIL ? h('p', { class: 'bilan', role: 'status', text: bilan() }) : null),
     h('main', null,
       S.erreur ? h('p', { class: 'alerte', role: 'alert', text: S.erreur }) : h('ul', { class: 'tableau' }, S.applis.map(ligne))),
