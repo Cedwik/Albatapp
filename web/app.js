@@ -4,7 +4,7 @@
 
 const B = document.body.dataset;
 const PORTAIL = B.mode === 'portail';
-const S = { applis: [], editeur: {}, sites: {}, controle: 0, ports: { releve: 0, liste: [] }, ouvertes: new Set(), erreur: '' };
+const S = { applis: [], editeur: {}, sites: {}, controle: 0, ports: { releve: 0, liste: [] }, ouvertes: new Set(), portsVisibles: false, erreur: '' };
 
 function h(tag, attrs, ...kids) {
   const e = document.createElement(tag);
@@ -165,13 +165,19 @@ function ports() {
   const d = new Date(releve * 1000);
   const noms = {};
   for (const a of S.applis) { const s = S.sites[a.id]; if (s && s.port) noms[s.port] = a.nom; }
+  const bouton = h('button', { class: 'plus', id: 'bouton-ports', type: 'button', 'aria-expanded': String(S.portsVisibles), 'aria-controls': 'ports',
+    onclick: () => { S.portsVisibles = !S.portsVisibles; afficher(); document.getElementById('bouton-ports').focus(); } },
+    S.portsVisibles ? 'Masquer les ports' : 'Voir les ports occupés du Zima');
+  if (!S.portsVisibles) return h('section', { class: 'ports' }, bouton);
   return h('section', { class: 'ports', 'aria-labelledby': 'titre-ports' },
+    bouton,
+    h('div', { id: 'ports' },
     h('h2', { id: 'titre-ports', text: 'Ports occupés sur le Zima' }),
     h('p', { class: 'bilan', text: !releve ? 'Premier relevé en cours, il prend une minute ou deux.'
       : liste.length + ' port' + (liste.length > 1 ? 's répondent' : ' répond') + ', relevé à ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + '. Un port absent de cette liste est en principe libre.' }),
     liste.length ? h('ul', { class: 'liste-ports' }, liste.map(x => h('li', null,
       h('b', { text: String(x.port) }),
-      noms[x.port] ? h('span', { text: noms[x.port] }) : x.titre ? h('span', { text: x.titre }) : h('span', { class: 'inconnu', text: 'Service sans page' })))) : null);
+      noms[x.port] ? h('span', { text: noms[x.port] }) : x.titre ? h('span', { text: x.titre }) : h('span', { class: 'inconnu', text: 'Service sans page' })))) : null));
 }
 
 // ---------- La page ----------
