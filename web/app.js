@@ -4,7 +4,7 @@
 
 const B = document.body.dataset;
 const PORTAIL = B.mode === 'portail';
-const S = { applis: [], editeur: {}, sites: {}, controle: 0, ouvertes: new Set(), erreur: '' };
+const S = { applis: [], editeur: {}, sites: {}, controle: 0, ports: { releve: 0, liste: [] }, ouvertes: new Set(), erreur: '' };
 
 function h(tag, attrs, ...kids) {
   const e = document.createElement(tag);
@@ -52,7 +52,7 @@ function lireSite(s) {
     try { const u = new URL(s.adresse); if (u.protocol === 'https:' || u.protocol === 'http:') url = u.href; } catch (e) { /* adresse refusée */ }
   }
   if (!url) return null;
-  return { id: s.id, url, repond: s.repond === true, controle: Number(s.controle) || 0, version: txt(s.version, 40), appli: txt(s.appli, 40), maj: txt(s.maj, 40) };
+  return { id: s.id, url, port: Number.isInteger(s.port) ? s.port : 0, repond: s.repond === true, controle: Number(s.controle) || 0, version: txt(s.version, 40), appli: txt(s.appli, 40), maj: txt(s.maj, 40) };
 }
 
 async function charger() {
@@ -151,6 +151,29 @@ function ligne(a) {
           h('ul', null, n.points.map(t => h('li', { text: t })))))) : null) : null);
 }
 
+// ---------- Les ports occupés du Zima (portail seulement) ----------
+
+function lirePorts(p) {
+  const liste = (p && Array.isArray(p.liste) ? p.liste : []).slice(0, 2000)
+    .filter(x => x && Number.isInteger(x.port) && x.port > 0 && x.port < 65536)
+    .map(x => ({ port: x.port, titre: txt(x.titre, 60) }));
+  return { releve: Number(p && p.releve) || 0, liste };
+}
+
+function ports() {
+  const { releve, liste } = S.ports;
+  const d = new Date(releve * 1000);
+  const noms = {};
+  for (const a of S.applis) { const s = S.sites[a.id]; if (s && s.port) noms[s.port] = a.nom; }
+  return h('section', { class: 'ports', 'aria-labelledby': 'titre-ports' },
+    h('h2', { id: 'titre-ports', text: 'Ports occupés sur le Zima' }),
+    h('p', { class: 'bilan', text: !releve ? 'Premier relevé en cours, il prend une minute ou deux.'
+      : liste.length + ' port' + (liste.length > 1 ? 's répondent' : ' répond') + ', relevé à ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + '. Un port absent de cette liste est en principe libre.' }),
+    liste.length ? h('ul', { class: 'liste-ports' }, liste.map(x => h('li', null,
+      h('b', { text: String(x.port) }),
+      noms[x.port] ? h('span', { text: noms[x.port] }) : x.titre ? h('span', { text: x.titre }) : h('span', { class: 'inconnu', text: 'Service sans page' })))) : null);
+}
+
 // ---------- La page ----------
 
 function bilan() {
@@ -171,7 +194,8 @@ function afficher() {
       h('p', { class: 'accroche', text: PORTAIL ? 'Tous nos sites et nos applications, au même endroit.' : 'Des applications conçues avec l\'aide de l\'IA, pour se simplifier la vie.' }),
       PORTAIL ? h('p', { class: 'bilan', role: 'status', text: bilan() }) : null),
     h('main', null,
-      S.erreur ? h('p', { class: 'alerte', role: 'alert', text: S.erreur }) : h('ul', { class: 'tableau' }, S.applis.map(ligne))),
+      S.erreur ? h('p', { class: 'alerte', role: 'alert', text: S.erreur }) : h('ul', { class: 'tableau' }, S.applis.map(ligne)),
+      PORTAIL && !S.erreur ? ports() : null),
     h('footer', { class: 'bas' },
       PORTAIL ? h('p', { text: 'Portail privé : joignable à la maison et par Tailscale seulement.' })
         : e.nom ? h('p', null, 'Éditeur : ' + e.nom + (e.adresse ? ', ' + e.adresse : '') + '. ', e.courriel ? h('a', { href: 'mailto:' + e.courriel, text: e.courriel }) : null) : null));
@@ -213,8 +237,10 @@ async function verifier() {
       const sites = {};
       for (const s of (Array.isArray(e.sites) ? e.sites : []).map(lireSite).filter(Boolean)) sites[s.id] = s;
       // on ne redessine que si quelque chose a changé (sinon le clavier perdrait sa place toutes les minutes)
-      if (JSON.stringify(sites) !== JSON.stringify(S.sites)) {
+      const releves = lirePorts(e.ports);
+      if (JSON.stringify([sites, releves]) !== JSON.stringify([S.sites, S.ports])) {
         S.sites = sites;
+        S.ports = releves;
         S.controle = Math.max(0, ...Object.values(sites).map(s => s.controle));
         afficher();
       }

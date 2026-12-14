@@ -62,6 +62,16 @@ try:
         check("refusé : " + chemin, get(chemin)[0] == 404)
     check("écriture refusée", get("/api/etat", "POST")[0] == 405 and get("/", "DELETE")[0] == 405)
     st, h, b = get("/", "HEAD"); check("HEAD sans corps", st == 200 and b == b"")
+    for _ in range(90):
+        pr = json.loads(get("/api/etat")[2])["ports"]
+        if pr["releve"]: break
+        time.sleep(1)
+    lus = {x["port"]: x["titre"] for x in pr["liste"]}
+    check("relevé des ports fait", pr["releve"] > 0)
+    check("les ports des faux sites et du portail sont vus", all(q in lus for q in (8479, 8481, 8482, 8484)))
+    check("le port éteint n'est pas dans la liste", 8483 not in lus)
+    check("titre de la page du portail lu", lus.get(8479) == "Albatapp")
+    check("titres sans rien de dangereux", not any(c in v for v in lus.values() for c in "<>\"&="))
 finally:
     p.terminate()
 print("%d contrôles, %d échec(s)" % (sum(OK), OK[1]))

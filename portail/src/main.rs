@@ -4,8 +4,9 @@
 
 use serde_json::{json, Value};
 use std::io::Read;
+use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::atomic::{AtomicI64, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -36,6 +37,8 @@ struct App {
     hote: String,
     sites: Vec<Site>,
     etats: Mutex<Vec<Etat>>,
+    /// Ports du Zima qui répondent : (heure du relevé, liste triée de (port, titre de la page s'il y en a une)).
+    ports: Mutex<(u64, Vec<(u16, String)>)>,
     build: i64,
     date: String,
     suivante: AtomicI64,
@@ -157,6 +160,58 @@ fn surveiller(app: Arc<App>) {
     });
 }
 
+/// Titre d'une page (`<title>`), réduit à des lettres, chiffres et ponctuation simple.
+fn titre(page: &str) -> String {
+    let bas = page.to_ascii_lowercase();
+    let Some(d) = bas.find("<title") else { return String::new() };
+    let Some(o) = bas[d..].find('>') else { return String::new() };
+    let debut = d + o + 1;
+    let fin = bas[debut..].find("</title").map(|f| debut + f).unwrap_or(debut);
+    let propre: String = page[debut..fin].chars().filter(|c| c.is_alphanumeric() || " -.'·:".contains(*c)).collect();
+    propre.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(60).collect()
+}
+
+/// Quels ports de la machine répondent ? Simple essai de connexion sur chacun, sans rien envoyer.
+fn ports_ouverts(hote: &str) -> Vec<u16> {
+    let Some(ip) = (hote, 0u16).to_socket_addrs().ok().and_then(|mut a| a.next()).map(|a| a.ip()) else { return Vec::new() };
+    let suivant = Arc::new(AtomicU32::new(1));
+    let fils: Vec<_> = (0..64)
+        .map(|_| {
+            let suivant = suivant.clone();
+            std::thread::spawn(move || {
+                let mut ouverts = Vec::new();
+                loop {
+                    let p = suivant.fetch_add(1, Ordering::Relaxed);
+                    if p > 65535 {
+                        return ouverts;
+                    }
+                    if TcpStream::connect_timeout(&SocketAddr::new(ip, p as u16), Duration::from_millis(300)).is_ok() {
+                        ouverts.push(p as u16);
+                    }
+                }
+            })
+        })
+        .collect();
+    let mut tous: Vec<u16> = fils.into_iter().flat_map(|f| f.join().unwrap_or_default()).collect();
+    tous.sort_unstable();
+    tous
+}
+
+/// Toutes les dix minutes : la liste des ports occupés, avec le titre de la page quand c'en est une.
+fn relever_ports(app: Arc<App>) {
+    std::thread::spawn(move || {
+        let agent = ureq::AgentBuilder::new().timeout(Duration::from_secs(2)).redirects(2).user_agent("albatapp-portail").build();
+        loop {
+            let liste: Vec<(u16, String)> = ports_ouverts(&app.hote)
+                .into_iter()
+                .map(|p| (p, lire(&agent, &format!("http://{}:{}/", app.hote, p)).map(|t| titre(&t)).unwrap_or_default()))
+                .collect();
+            *lock(&app.ports) = (maintenant(), liste);
+            std::thread::sleep(Duration::from_secs(600));
+        }
+    });
+}
+
 /// Version suivante du portail : dernier numéro de construction sur GitHub Actions (dépôt public), toutes les 5 minutes.
 fn suivre_github(app: Arc<App>) {
     if app.build <= 0 {
@@ -214,7 +269,10 @@ fn etat(app: &App) -> Value {
                     "version": e.version, "appli": e.appli, "maj": e.maj })
         })
         .collect();
-    json!({ "version": app.build, "maj": app.date, "suivante": app.suivante.load(Ordering::Relaxed), "sites": sites })
+    let (releve, liste) = lock(&app.ports).clone();
+    let ports: Vec<Value> = liste.iter().map(|(p, t)| json!({ "port": p, "titre": t })).collect();
+    json!({ "version": app.build, "maj": app.date, "suivante": app.suivante.load(Ordering::Relaxed), "sites": sites,
+            "ports": { "releve": releve, "liste": ports } })
 }
 
 fn type_de(nom: &str) -> &'static str {
@@ -310,11 +368,13 @@ fn main() {
         hote,
         etats: Mutex::new(vec![Etat::default(); sites.len()]),
         sites,
+        ports: Mutex::new((0, Vec::new())),
         build: env("AL_BUILD", "0").parse().unwrap_or(0),
         date: env("AL_DATE", ""),
         suivante: AtomicI64::new(0),
     });
     surveiller(app.clone());
+    relever_ports(app.clone());
     suivre_github(app.clone());
     let server = Arc::new(tiny_http::Server::http(("0.0.0.0", port)).expect("port indisponible"));
     println!("Albatapp : portail sur le port {port}, {} site(s) surveillé(s)", app.sites.len());
@@ -381,7 +441,7 @@ mod tests {
     #[test]
     fn reponses() {
         let app = App { web: PathBuf::from("../web"), hote: "localhost".into(), sites: lire_sites("nidpie=8420"), etats: Mutex::new(vec![Etat::default()]),
-            build: 7, date: "2026-12-14T10:00:00Z".into(), suivante: AtomicI64::new(0) };
+            ports: Mutex::new((1765710000, vec![(8420, "NidPie".into())])), build: 7, date: "2026-12-14T10:00:00Z".into(), suivante: AtomicI64::new(0) };
         let page = String::from_utf8(repondre(&app, "GET", "/").body).unwrap();
         assert!(page.contains("data-mode=\"portail\"") && page.contains("data-version=\"7\"") && !page.contains("__"));
         assert_eq!(repondre(&app, "POST", "/").status, 405);
@@ -392,5 +452,26 @@ mod tests {
         assert_eq!(e["version"], 7);
         assert_eq!(e["sites"][0]["port"], 8420);
         assert_eq!(e["sites"][0]["repond"], false);
+        assert_eq!(e["ports"]["liste"][0]["port"], 8420);
+        assert_eq!(e["ports"]["liste"][0]["titre"], "NidPie");
+    }
+
+    #[test]
+    fn titres() {
+        assert_eq!(titre("<html><head><TITLE>Mes  Étagères\n</TITLE>"), "Mes Étagères");
+        assert_eq!(titre("<title>a<script>alert(1)</script></title>"), "ascriptalert1script");
+        assert_eq!(titre("<title>\"><img src=x onerror=1>"), "");
+        assert_eq!(titre("pas de titre"), "");
+        assert_eq!(titre(&format!("<title>{}</title>", "x".repeat(500))).len(), 60);
+    }
+
+    #[test]
+    fn ports_qui_repondent() {
+        let ecoute = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = ecoute.local_addr().unwrap().port();
+        assert!(ports_ouverts("127.0.0.1").contains(&port));
+        drop(ecoute);
+        assert!(!ports_ouverts("127.0.0.1").contains(&port));
+        assert!(ports_ouverts("nom-qui-n-existe-pas.invalid").is_empty());
     }
 }

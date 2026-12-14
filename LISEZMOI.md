@@ -29,7 +29,8 @@ Pour que le portail montre le voyant d'un site : ajouter `nom=port` à `PORTAIL_
 ## Sécurité
 - Le portail ne garde et n'écrit rien ; il n'accepte que la lecture. Il n'ouvre aucun port sur Internet : maison et Tailscale seulement.
 - Il n'a pas de code d'accès : il ne montre que des noms, des versions et des liens. Chaque site garde sa propre connexion.
-- Ce qu'un site dit de lui (version, date) est filtré avant d'être affiché. Les adresses surveillées viennent seulement du réglage `PORTAIL_SITES`.
+- Le portail liste aussi les **ports occupés du Zima** (relevé toutes les dix minutes) : un simple essai de connexion sur chaque port, sans accès à Docker. Il ne voit ni les ports réservés à la machine elle-même (127.0.0.1) ni l'UDP.
+- Ce qu'un site dit de lui (version, date, titre de page) est filtré avant d'être affiché. Les adresses surveillées viennent seulement du réglage `PORTAIL_SITES`.
 - Page sans script ni police venus d'ailleurs ; règles strictes du navigateur (CSP). Conteneur sans root, en lecture seule, sans aucune capacité.
 - Police Bricolage Grotesque (licence OFL, `web/polices/`).
 
