@@ -1,0 +1,65 @@
+name: Publier
+# À chaque envoi sur main : contrôles, puis le portail (image sur ghcr.io, récupérée par Watchtower sur le Zima)
+# et la vitrine publique (GitHub Pages).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  controles:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests du serveur (Rust)
+        working-directory: portail
+        run: cargo test --locked
+      - name: Contrôles par HTTP
+        run: |
+          cd portail && cargo build --release --locked && cd ..
+          python3 tests/test_portail.py
+      - name: Syntaxe du site et de la liste
+        run: |
+          node --check web/app.js
+          python3 -m json.tool web/applis.json > /dev/null
+
+  image:
+    needs: controles
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire et publier le portail
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          IMG=ghcr.io/cedwik/albatapp
+          echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker build --build-arg AL_BUILD=${{ github.run_number }} --build-arg AL_DATE="$DATE" -t $IMG:latest -t $IMG:build-${{ github.run_number }} .
+          docker push $IMG:latest
+          docker push $IMG:build-${{ github.run_number }}
+
+  vitrine:
+    needs: controles
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - name: Préparer la vitrine
+        run: python3 tests/vitrine.py _site ${{ github.run_number }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4

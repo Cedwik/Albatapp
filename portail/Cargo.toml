@@ -1,0 +1,16 @@
+[package]
+name = "albatapp-portail"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Versions fixées (consigne du projet) ; Cargo.lock est versionné. Mêmes bibliothèques qu'Aux Fourneaux.
+[dependencies]
+tiny_http = "=0.12.0"
+serde_json = "=1.0.140"
+ureq = { version = "=2.12.1", default-features = false, features = ["tls"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true

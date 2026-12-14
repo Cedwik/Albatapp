@@ -1,0 +1,99 @@
+/* Albatapp : un tableau de voyants, comme sur une armoire d'atelier. */
+@font-face { font-family: "Bricolage Grotesque"; src: url("polices/bricolage.ttf") format("truetype"); font-weight: 200 800; font-display: swap; }
+
+:root {
+  --tole: #D9DCD6;      /* gris clair d'armoire */
+  --plaque: #ECEEE9;    /* le tableau */
+  --encre: #1B262B;
+  --sourd: #55636A;
+  --filet: #B9BEB7;
+  --petrole: #0F5C6E;
+  --sur-petrole: #F2F5F1;
+  --vert: #1F9A5C; --ambre: #C98A06; --rouge: #C63B2B; --eteint: #8C9690;
+  --titre: "Bricolage Grotesque", system-ui, sans-serif;
+  --texte: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tole: #1A2024; --plaque: #232B30; --encre: #E8ECE8; --sourd: #9CA9AD; --filet: #3A454B;
+    --petrole: #6FC3D4; --sur-petrole: #0E1A1E;
+    --vert: #35C27E; --ambre: #E9B23A; --rouge: #EE6A58; --eteint: #6F7B80;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--tole); color: var(--encre); font: 16px/1.5 var(--texte); }
+#app { max-width: 1040px; margin: 0 auto; padding: clamp(20px, 5vw, 56px) clamp(14px, 4vw, 32px) 72px; }
+a { color: var(--petrole); }
+:focus-visible { outline: 3px solid var(--petrole); outline-offset: 2px; border-radius: 6px; }
+.cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* En-tête */
+.haut { margin-bottom: clamp(20px, 4vw, 36px); }
+.marque { display: flex; align-items: center; gap: 10px; margin: 0 0 clamp(18px, 4vw, 40px); color: var(--sourd); font-size: 15px; }
+.marque img { border-radius: 7px; }
+h1 { margin: 0; font: 700 clamp(56px, 15vw, 148px)/0.86 var(--titre); letter-spacing: -0.045em; font-stretch: 85%; }
+.accroche { margin: 18px 0 0; max-width: 34ch; font-size: clamp(18px, 2.4vw, 22px); line-height: 1.35; }
+.bilan { margin: 14px 0 0; color: var(--sourd); font-variant-numeric: tabular-nums; }
+
+/* Le tableau : une seule plaque, une ligne par application */
+.tableau { list-style: none; margin: 0; padding: 0; background: var(--plaque); border: 1px solid var(--filet); border-radius: 14px; }
+.ligne + .ligne { border-top: 1px solid var(--filet); }
+.tete { display: grid; grid-template-columns: 56px minmax(0, 1.25fr) minmax(0, 1fr) 236px; gap: 6px 20px; align-items: center; padding: 18px 20px; }
+.icone { width: 56px; height: 56px; border-radius: 13px; object-fit: contain; display: block; }
+.lettre { display: grid; place-items: center; background: var(--petrole); color: var(--sur-petrole); font: 700 30px/1 var(--titre); }
+.qui h2 { margin: 0; font: 650 clamp(22px, 3vw, 28px)/1.1 var(--titre); letter-spacing: -0.02em; }
+.qui p { margin: 4px 0 0; color: var(--sourd); font-size: 15px; line-height: 1.35; }
+
+.etat { display: grid; gap: 4px; font-size: 14px; }
+.voyant { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; }
+.voyant i { width: 13px; height: 13px; border-radius: 50%; flex: none; background: var(--eteint); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--encre) 22%, transparent); }
+.voyant.ok i { background: var(--vert); box-shadow: 0 0 0 4px color-mix(in srgb, var(--vert) 22%, transparent); }
+.voyant.attente i { background: var(--ambre); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ambre) 22%, transparent); }
+.voyant.panne i { background: var(--rouge); box-shadow: 0 0 0 4px color-mix(in srgb, var(--rouge) 22%, transparent); }
+.versions { display: flex; flex-wrap: wrap; gap: 0 12px; color: var(--sourd); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.gestes { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.bouton, .plus { font: 600 15px/1 var(--texte); min-height: 44px; padding: 0 16px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+.bouton { display: inline-flex; align-items: center; background: var(--petrole); color: var(--sur-petrole); text-decoration: none; border: 1px solid var(--petrole); }
+.bouton:hover { filter: brightness(1.12); }
+.plus { background: transparent; color: var(--encre); border: 1px solid var(--filet); }
+.plus:hover { border-color: var(--encre); }
+
+/* Détail d'une application */
+.detail { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px 40px; padding: 4px 20px 24px 96px; }
+.detail p { margin: 0 0 10px; max-width: 62ch; }
+.pour, .quand { color: var(--sourd); font-size: 14px; }
+.nouveautes h3 { margin: 0 0 8px; font: 650 17px/1.2 var(--titre); }
+.cran { margin-bottom: 12px; }
+.cran .quand { margin: 0 0 2px; }
+.cran ul { margin: 0; padding-left: 18px; font-size: 15px; list-style: disc; }
+.cran li { margin: 2px 0; }
+
+.alerte { padding: 16px 20px; border: 1px solid var(--rouge); border-radius: 12px; background: var(--plaque); }
+.bas { margin-top: 28px; color: var(--sourd); font-size: 14px; }
+.bas p { margin: 0; }
+
+@media (max-width: 860px) {
+  .tete { grid-template-columns: 56px minmax(0, 1fr); padding: 16px; }
+  .etat, .gestes { grid-column: 1 / -1; }
+  .gestes { justify-content: flex-start; margin-top: 6px; }
+  .detail { grid-template-columns: minmax(0, 1fr); padding: 0 16px 20px; }
+}
+
+/* Pastille de version (standard du projet, modèle NidPie) */
+.ver-badge {
+  position: fixed; z-index: 30; left: 10px; bottom: calc(8px + env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border: 1px solid var(--filet); border-radius: 999px;
+  background: color-mix(in srgb, var(--plaque) 88%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  color: var(--sourd); font-size: 11px; line-height: 1.4;
+}
+.ver-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--vert); flex: none; }
+.ver-badge.busy .dot { background: var(--ambre); animation: bat 1.4s ease-in-out infinite; }
+.ver-badge.ready { border-color: var(--petrole); color: var(--encre); cursor: pointer; }
+.ver-badge.ready .dot { background: var(--petrole); }
+.ver-badge.dev .dot { background: var(--eteint); }
+@keyframes bat { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .ver-badge .dot { animation: none; } }
+@media (max-width: 860px) { .ver-badge.ok, .ver-badge.dev { display: none; } }

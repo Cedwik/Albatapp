@@ -1,0 +1,53 @@
+# Albatapp : portail de la maison, à installer sur ZimaOS (App Store > Installer une application personnalisée > Importer).
+# PORTAIL_SITES : les sites à montrer, « nom=port du Zima », séparés par des virgules.
+name: albatapp
+services:
+  albatapp:
+    image: ghcr.io/cedwik/albatapp:latest
+    container_name: albatapp
+    restart: unless-stopped
+    ports:
+      - "18470:8470"
+    environment:
+      PORTAIL_SITES: "nidpie=8420,aux-fourneaux=18455,mes-etageres=18430,howmycar=18441"
+      TZ: Europe/Brussels
+    # pour que le portail puisse demander aux autres sites du Zima s'ils répondent
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+    x-casaos:
+      ports:
+        - container: "8470"
+          description:
+            fr_FR: Portail Albatapp
+            en_US: Albatapp portal
+      envs:
+        - container: PORTAIL_SITES
+          description:
+            fr_FR: Sites à montrer (nom=port, séparés par des virgules)
+            en_US: Sites to show (name=port, comma separated)
+x-casaos:
+  architectures: [amd64]
+  main: albatapp
+  category: Utilities
+  author: Cedwik
+  developer: Cedwik
+  icon: https://raw.githubusercontent.com/Cedwik/Albatapp/main/web/images/albatapp.svg
+  title:
+    fr_FR: Albatapp
+    en_US: Albatapp
+  tagline:
+    fr_FR: Tous nos sites et nos applications, au même endroit
+    en_US: All our sites and apps in one place
+  description:
+    fr_FR: Le portail de la maison, joignable par Tailscale. Il montre chaque site, sa version et s'il répond.
+    en_US: The home portal, reached through Tailscale. Shows each site, its version and whether it answers.
+  port_map: "18470"
+  scheme: http
+  index: /

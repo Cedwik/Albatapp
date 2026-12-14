@@ -1,0 +1,100 @@
+{
+  "editeur": { "nom": "", "adresse": "", "courriel": "" },
+  "applis": [
+    {
+      "id": "vekoko",
+      "nom": "Vekoko",
+      "phrase": "Le réveil qui suit vos horaires décalés",
+      "description": "Une alarme simple, ou un cycle en jours ou en semaines : Vekoko sonne à la bonne heure selon votre roulement, sans rien régler chaque dimanche soir. Chronomètre, minuteurs enregistrés et plusieurs thèmes.",
+      "icone": "",
+      "pour": ["Android"],
+      "vitrine": true,
+      "etat": "bientot",
+      "lien": "",
+      "version": "",
+      "date": "",
+      "nouveautes": []
+    },
+    {
+      "id": "aux-fourneaux",
+      "nom": "Aux Fourneaux",
+      "phrase": "Recettes, courses et idées de repas",
+      "description": "Vos recettes rangées par groupes, importées d'un lien ou tapées à la main. Un mode cuisine à gros boutons avec minuteurs, une liste de courses triée par rayon, un menu de la semaine et des idées quand on ne sait pas quoi faire ce soir.",
+      "icone": "images/aux-fourneaux.png",
+      "pour": ["Android", "navigateur"],
+      "vitrine": true,
+      "etat": "bientot",
+      "lien": "",
+      "version": "0.12",
+      "date": "2026-12-13",
+      "nouveautes": [
+        { "version": "0.12", "date": "2026-12-13", "points": ["Import des recettes depuis les sites qui n'annoncent pas leur recette dans un format standard : l'appli lit les titres « Ingrédients » et « Préparation »."] }
+      ]
+    },
+    {
+      "id": "mes-etageres",
+      "nom": "Mes Étagères",
+      "phrase": "Vos collections de jeux, livres, vidéos, disques et spiritueux",
+      "description": "Scannez un code-barres et la fiche se remplit. Jeux de société et jeux vidéo, livres, films, CD et vinyles, spiritueux : ce que vous avez, ce que vous avez prêté, ce que vous souhaitez, avec les prix et les statistiques.",
+      "icone": "images/mes-etageres.png",
+      "pour": ["Android", "navigateur"],
+      "vitrine": true,
+      "etat": "bientot",
+      "lien": "",
+      "version": "0.45",
+      "date": "2026-12-10",
+      "nouveautes": [
+        { "version": "Site", "date": "2026-12-10", "points": ["Bouton « Partager en image » : la liste affichée, avec jaquettes et titres.", "Les pastilles de série n'étirent plus les champs du formulaire."] }
+      ]
+    },
+    {
+      "id": "nidpie",
+      "nom": "NidPie",
+      "phrase": "Graphiques, dessins et alertes de prix pour cryptos et actions",
+      "description": "Une plateforme de suivi des marchés à soi : graphiques en chandeliers, outils de dessin, liste de suivi, portefeuille et alertes de prix, sur le site, sur Android et dans un bandeau pour Windows.",
+      "icone": "images/nidpie.png",
+      "pour": ["navigateur", "Android", "Windows"],
+      "vitrine": true,
+      "etat": "presentation",
+      "lien": "",
+      "version": "",
+      "date": "2026-12-10",
+      "nouveautes": [
+        { "version": "Site", "date": "2026-12-10", "points": ["La pastille de version affiche la date et l'heure de la dernière mise à jour."] }
+      ]
+    },
+    {
+      "id": "howmycar",
+      "nom": "HowMyCar",
+      "phrase": "L'état de la voiture par un lecteur OBD Bluetooth",
+      "description": "La santé de la batterie du Twizy cellule par cellule, et les relevés de la Peugeot 3008. Chaque connexion laisse un relevé, pour suivre l'évolution dans le temps.",
+      "icone": "images/howmycar.svg",
+      "pour": ["Android", "navigateur"],
+      "vitrine": false,
+      "etat": "bientot",
+      "lien": "",
+      "version": "0.2.1",
+      "date": "2026-12-10",
+      "nouveautes": [
+        { "version": "Site", "date": "2026-12-10", "points": ["Pastille de version plus discrète, masquée sur téléphone quand tout est à jour."] }
+      ]
+    },
+    {
+      "id": "alfvred",
+      "nom": "AlfVRed",
+      "phrase": "Des aides en réalité augmentée dans la maison",
+      "description": "Pour Meta Quest 3 : le livre de recettes posé dans la cuisine, des minuteurs là où l'on cuisine, la liste de courses et un navigateur, sans quitter la pièce des yeux.",
+      "icone": "",
+      "pour": ["Meta Quest 3"],
+      "vitrine": false,
+      "etat": "bientot",
+      "lien": "",
+      "version": "0.15.4",
+      "date": "2026-12-14",
+      "nouveautes": [
+        { "version": "0.15.4", "date": "2026-12-14", "points": ["Navigateur : onglets, historique et suggestions.", "Taille libre de la fenêtre, à l'essai.", "Le navigateur du casque s'ouvre depuis AlfVRed."] },
+        { "version": "0.15.3", "date": "2026-12-13", "points": ["Navigateur comme sur un ordinateur.", "Le geste du livre ouvre le menu, il ne le ferme plus.", "Minuteurs réductibles en étiquette."] }
+      ]
+    }
+  ]
+}
