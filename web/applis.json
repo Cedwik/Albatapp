@@ -68,14 +68,15 @@
       "nom": "HowMyCar",
       "phrase": "L'état de la voiture par un lecteur OBD Bluetooth",
       "description": "La santé de la batterie du Twizy cellule par cellule, et les relevés de la Peugeot 3008. Chaque connexion laisse un relevé, pour suivre l'évolution dans le temps.",
-      "icone": "images/howmycar.svg",
+      "icone": "images/howmycar.png",
       "pour": ["Android", "navigateur"],
       "vitrine": false,
       "etat": "bientot",
       "lien": "",
-      "version": "0.2.1",
-      "date": "2026-12-10",
+      "version": "0.2.2",
+      "date": "2026-12-14",
       "nouveautes": [
+        { "version": "0.2.2", "date": "2026-12-14", "points": ["Nouvelle icône, dans l'appli et sur le site."] },
         { "version": "Site", "date": "2026-12-10", "points": ["Pastille de version plus discrète, masquée sur téléphone quand tout est à jour."] }
       ]
     },
@@ -84,14 +85,15 @@
       "nom": "AlfVRed",
       "phrase": "Des aides en réalité augmentée dans la maison",
       "description": "Pour Meta Quest 3 : le livre de recettes posé dans la cuisine, des minuteurs là où l'on cuisine, la liste de courses et un navigateur, sans quitter la pièce des yeux.",
-      "icone": "",
+      "icone": "images/alfvred.png",
       "pour": ["Meta Quest 3"],
       "vitrine": false,
       "etat": "bientot",
       "lien": "",
-      "version": "0.15.4",
+      "version": "0.15.5",
       "date": "2026-12-14",
       "nouveautes": [
+        { "version": "0.15.5", "date": "2026-12-14", "points": ["AlfVRed a son icône."] },
         { "version": "0.15.4", "date": "2026-12-14", "points": ["Navigateur : onglets, historique et suggestions.", "Taille libre de la fenêtre, à l'essai.", "Le navigateur du casque s'ouvre depuis AlfVRed."] },
         { "version": "0.15.3", "date": "2026-12-13", "points": ["Navigateur comme sur un ordinateur.", "Le geste du livre ouvre le menu, il ne le ferme plus.", "Minuteurs réductibles en étiquette."] }
       ]
